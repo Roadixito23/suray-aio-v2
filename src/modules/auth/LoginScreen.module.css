@@ -1,0 +1,42 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+  background: linear-gradient(160deg, var(--color-primary-container) 0%, var(--color-bg) 70%);
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 6px 24px rgba(36, 26, 18, 0.12);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-on-primary-container);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-on-primary-container);
+  font-size: 1.7rem;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}

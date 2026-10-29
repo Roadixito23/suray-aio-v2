@@ -1,9 +1,9 @@
-import { useLocalStorage } from '../../../shared/hooks/useLocalStorage.js'
+import { useUserStorage } from '../../../shared/hooks/useUserStorage.js'
 import { generateId } from '../../../shared/utils/id.js'
 import { STORAGE_KEYS, getTalonarioType, DEFAULT_ESTADO } from '../constants.js'
 
 export function useCuadernoTalonarios() {
-  const [talonarios, setTalonarios] = useLocalStorage(STORAGE_KEYS.talonarios, [])
+  const [talonarios, setTalonarios] = useUserStorage(STORAGE_KEYS.talonarios, [])
 
   function buildSnapshot({ tipoId, numeroInicio, estado }) {
     const tipo = getTalonarioType(tipoId)

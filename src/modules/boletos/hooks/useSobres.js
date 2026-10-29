@@ -1,9 +1,9 @@
-import { useLocalStorage } from '../../../shared/hooks/useLocalStorage.js'
+import { useUserStorage } from '../../../shared/hooks/useUserStorage.js'
 import { generateId } from '../../../shared/utils/id.js'
 import { STORAGE_KEYS } from '../constants.js'
 
 export function useSobres() {
-  const [sobres, setSobres] = useLocalStorage(STORAGE_KEYS.sobres, [])
+  const [sobres, setSobres] = useUserStorage(STORAGE_KEYS.sobres, [])
 
   function crearSobre({ talonarios, vouchers, guias }) {
     const now = new Date().toISOString()

@@ -1,4 +1,4 @@
-import { useLocalStorage } from '../../../shared/hooks/useLocalStorage.js'
+import { useUserStorage } from '../../../shared/hooks/useUserStorage.js'
 import { generateId } from '../../../shared/utils/id.js'
 import { todayISO } from '../../../shared/utils/date.js'
 import { STORAGE_KEYS } from '../constants.js'
@@ -6,8 +6,8 @@ import { STORAGE_KEYS } from '../constants.js'
 const EMPTY_DRAFT = { fecha: null, cantidades: {}, vouchers: [], guias: [] }
 
 export function useRendiciones() {
-  const [rendiciones, setRendiciones] = useLocalStorage(STORAGE_KEYS.rendiciones, [])
-  const [draft, setDraft] = useLocalStorage(STORAGE_KEYS.borrador, EMPTY_DRAFT)
+  const [rendiciones, setRendiciones] = useUserStorage(STORAGE_KEYS.rendiciones, [])
+  const [draft, setDraft] = useUserStorage(STORAGE_KEYS.borrador, EMPTY_DRAFT)
 
   function setFecha(fecha) {
     setDraft((prev) => ({ ...prev, fecha }))

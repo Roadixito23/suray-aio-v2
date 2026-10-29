@@ -1,9 +1,9 @@
-import { useLocalStorage } from '../../../shared/hooks/useLocalStorage.js'
+import { useUserStorage } from '../../../shared/hooks/useUserStorage.js'
 import { generateId } from '../../../shared/utils/id.js'
 import { STORAGE_KEYS } from '../constants.js'
 
 export function useGuiasCombustible() {
-  const [guias, setGuias] = useLocalStorage(STORAGE_KEYS.guias, [])
+  const [guias, setGuias] = useUserStorage(STORAGE_KEYS.guias, [])
 
   function addGuia({ chofer, bus, fecha, monto }) {
     const now = new Date().toISOString()

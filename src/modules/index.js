@@ -1,6 +1,7 @@
 import CuadernoModule from './cuaderno/CuadernoModule.jsx'
 import BoletosCalculadora from './boletos/BoletosCalculadora.jsx'
 import RendicionRapida from './rendicion/RendicionRapida.jsx'
+import UsuariosModule from './usuarios/UsuariosModule.jsx'
 
 export const MODULES = [
   {
@@ -24,5 +25,13 @@ export const MODULES = [
     description: 'Rendí directo sin número de inicio: elegí cantidad por tipo de talonario, descontá vouchers y guías.',
     icon: '⚡',
     Component: RendicionRapida,
+  },
+  {
+    id: 'usuarios',
+    title: 'Usuarios',
+    description: 'Creá, editá y borrá las cuentas que pueden ingresar a la app.',
+    icon: '👥',
+    Component: UsuariosModule,
+    adminOnly: true,
   },
 ]

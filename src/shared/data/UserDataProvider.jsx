@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase.js'
+import { getBackend } from '../../lib/backend/index.js'
 import { useAuth } from '../auth/AuthProvider.jsx'
 import styles from './UserDataProvider.module.css'
 
@@ -29,21 +29,19 @@ export function UserDataProvider({ children }) {
     setData({})
     if (!userId) return undefined
 
-    supabase
-      .from('user_data')
-      .select('key, value')
-      .eq('user_id', userId)
-      .then(({ data: rows, error }) => {
-        if (cancelled) return
-        if (error) {
-          setLoadError('No se pudieron cargar tus datos.')
-          return
-        }
-        const map = Object.fromEntries(rows.map((row) => [row.key, row.value]))
-        dataRef.current = map
-        setData(map)
-        setReady(true)
-      })
+    getBackend()
+      .data.load(userId)
+      .then(
+        (map) => {
+          if (cancelled) return
+          dataRef.current = map
+          setData(map)
+          setReady(true)
+        },
+        () => {
+          if (!cancelled) setLoadError('No se pudieron cargar tus datos.')
+        },
+      )
 
     return () => {
       cancelled = true
@@ -59,10 +57,12 @@ export function UserDataProvider({ children }) {
     if (!uid || entries.length === 0) return
 
     setStatus('saving')
-    const now = new Date().toISOString()
-    const { error } = await supabase
-      .from('user_data')
-      .upsert(entries.map(([key, value]) => ({ user_id: uid, key, value, updated_at: now })))
+    let error = null
+    try {
+      await getBackend().data.save(uid, entries)
+    } catch (e) {
+      error = e
+    }
     if (error) {
       // Reencolar para reintentar con la próxima modificación o flush.
       entries.forEach(([key, value]) => {

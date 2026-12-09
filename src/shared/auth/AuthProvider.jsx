@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { supabase } from '../../lib/supabase.js'
+import { getBackend } from '../../lib/backend/index.js'
 
 const AuthContext = createContext(null)
 
@@ -15,18 +15,18 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      if (!data.session) setLoading(false)
+    const { auth } = getBackend()
+    auth.getSession().then((initial) => {
+      setSession(initial)
+      if (!initial) setLoading(false)
     })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    return auth.onChange((nextSession) => {
       setSession(nextSession)
       if (!nextSession) {
         setProfile(null)
         setLoading(false)
       }
     })
-    return () => listener.subscription.unsubscribe()
   }, [])
 
   const userId = session?.user?.id
@@ -34,12 +34,9 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!userId) return undefined
     let cancelled = false
-    supabase
-      .from('profiles')
-      .select('id, username, role')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data }) => {
+    getBackend()
+      .auth.getProfile(userId)
+      .then((data) => {
         if (cancelled) return
         setProfile(data)
         setLoading(false)
@@ -54,18 +51,10 @@ export function AuthProvider({ children }) {
     if (!USERNAME_PATTERN.test(normalized)) {
       return { error: 'Usuario o contraseña incorrectos' }
     }
-    const { error } = await supabase.auth.signInWithPassword({
-      email: `${normalized}@suray.local`,
-      password,
-    })
-    if (error) {
-      const invalid = error.status === 400 || /invalid login/i.test(error.message)
-      return { error: invalid ? 'Usuario o contraseña incorrectos' : 'No se pudo iniciar sesión. Intentá de nuevo.' }
-    }
-    return { error: null }
+    return getBackend().auth.signIn(normalized, password)
   }, [])
 
-  const signOut = useCallback(() => supabase.auth.signOut(), [])
+  const signOut = useCallback(() => getBackend().auth.signOut(), [])
 
   const value = useMemo(
     () => ({ session, profile, loading, signIn, signOut }),

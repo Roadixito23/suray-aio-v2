@@ -1,20 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../../lib/supabase.js'
-
-async function callAdmin(body) {
-  const { data, error } = await supabase.functions.invoke('admin-users', { body })
-  if (error) {
-    let message = 'No se pudo completar la operación'
-    try {
-      const payload = await error.context.json()
-      if (payload?.error) message = payload.error
-    } catch {
-      // respuesta sin cuerpo JSON
-    }
-    throw new Error(message)
-  }
-  return data
-}
+import { getBackend } from '../../lib/backend/index.js'
 
 export function useAdminUsers() {
   const [users, setUsers] = useState([])
@@ -23,8 +8,7 @@ export function useAdminUsers() {
 
   const refresh = useCallback(async () => {
     try {
-      const data = await callAdmin({ action: 'list' })
-      setUsers(data.users)
+      setUsers(await getBackend().admin.list())
       setError('')
     } catch (e) {
       setError(e.message)
@@ -38,8 +22,8 @@ export function useAdminUsers() {
   }, [refresh])
 
   const mutate = useCallback(
-    async (body) => {
-      await callAdmin(body)
+    async (operation) => {
+      await operation(getBackend().admin)
       await refresh()
     },
     [refresh],
@@ -49,8 +33,8 @@ export function useAdminUsers() {
     users,
     loading,
     error,
-    createUser: (input) => mutate({ action: 'create', ...input }),
-    updateUser: (id, input) => mutate({ action: 'update', id, ...input }),
-    deleteUser: (id) => mutate({ action: 'delete', id }),
+    createUser: (input) => mutate((admin) => admin.create(input)),
+    updateUser: (id, input) => mutate((admin) => admin.update(id, input)),
+    deleteUser: (id) => mutate((admin) => admin.remove(id)),
   }
 }
